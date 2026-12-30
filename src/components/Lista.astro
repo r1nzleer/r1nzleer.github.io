@@ -1,0 +1,20 @@
+---
+import { fecha, titulo, url, type Post } from '../util';
+interface Props { posts: Post[] }
+const { posts } = Astro.props;
+const anios = [...new Set(posts.map((p) => p.data.date.getUTCFullYear()))];
+---
+{anios.map((a) => (
+  <section class="anio" data-anio>
+    <h2>{a}</h2>
+    <ul>
+      {posts.filter((p) => p.data.date.getUTCFullYear() === a).map((p) => (
+        <li data-buscar={[p.data.title, p.data.resumen, p.data.tema, ...p.data.tags].join(' ')}>
+          <a href={url(p)}>{titulo(p)}</a>
+          <time datetime={p.data.date.toISOString().slice(0, 10)}>{fecha(p.data.date).replace(/ de \d+$/, '')}</time>
+          <p>{p.data.resumen}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+))}

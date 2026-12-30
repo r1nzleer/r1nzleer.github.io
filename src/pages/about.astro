@@ -1,0 +1,17 @@
+---
+import Base from '../layouts/Base.astro';
+import retrato from '../assets/fotocopia.png';
+import { sitio } from '../sitio';
+---
+<Base titulo="Acerca de mí">
+  <div class="cuerpo yo">
+  <img src={retrato.src} width={retrato.width} height={retrato.height} alt="" />
+  <article class="texto">
+    <h1>Acerca de mí</h1>
+    <p>Un día escuché a alguien decir que la vida son dos días, por eso estoy aquí...</p>
+    <p>No quiero dejar un grano de arena en este mundo, no es suficiente, tiene que ser una roca...</p>
+    <p>Lo de r1nzleer viene de Rinzler, el personaje de <cite>Tron: Legacy</cite>.</p>
+    <p>También estoy en <a href={sitio.github}>GitHub</a>.</p>
+  </article>
+  </div>
+</Base>

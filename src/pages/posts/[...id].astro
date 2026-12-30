@@ -1,0 +1,56 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { temas } from '../../sitio';
+import { todos, fecha, titulo, url, type Post } from '../../util';
+export async function getStaticPaths() {
+  const posts = await todos();
+  return posts.map((post, i) => ({
+    params: { id: post.id },
+    props: { post, nuevo: posts[i - 1], viejo: posts[i + 1] },
+  }));
+}
+interface Props { post: Post; nuevo?: Post; viejo?: Post }
+const { post, nuevo, viejo } = Astro.props;
+const { title, date, tema, resumen } = post.data;
+const { Content, headings } = await render(post);
+const indice = headings.filter((h) => h.depth === 2);
+---
+<Base titulo={title} descripcion={resumen} tipo="article">
+  <article class="cuerpo">
+    <header class="titulo">
+      <h1>{title}</h1>
+      <p class="resumen">{resumen}</p>
+      <p><time datetime={date.toISOString().slice(0, 10)}>{fecha(date)}</time>, en <a href={`/temas/${tema}/`}>{temas[tema].nombre}</a></p>
+    </header>
+    {indice.length > 2 && (
+      <details class="indice">
+        <summary>Contenido</summary>
+        <ul>{indice.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ul>
+      </details>
+    )}
+    <div class="texto">
+      <Content />
+    </div>
+    <nav class="vecinos" aria-label="Más posts">
+      {viejo && <a href={url(viejo)}><small>Post anterior</small>{titulo(viejo)}</a>}
+      {nuevo && <a href={url(nuevo)}><small>Post siguiente</small>{titulo(nuevo)}</a>}
+    </nav>
+  </article>
+</Base>
+<script>
+  document.querySelectorAll<HTMLPreElement>('.texto pre').forEach((pre) => {
+    const caja = document.createElement('div');
+    caja.className = 'codigo';
+    pre.replaceWith(caja);
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = 'Copiar';
+    b.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(pre.innerText); b.textContent = 'Copiado'; }
+      catch { b.textContent = 'No se pudo copiar'; }
+      setTimeout(() => (b.textContent = 'Copiar'), 1800);
+    });
+    caja.append(b, pre);
+  });
+</script>

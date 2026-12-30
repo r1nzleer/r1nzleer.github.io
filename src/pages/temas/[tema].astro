@@ -1,0 +1,17 @@
+---
+import Base from '../../layouts/Base.astro';
+import Lista from '../../components/Lista.astro';
+import { temas, type Tema } from '../../sitio';
+import { todos } from '../../util';
+export function getStaticPaths() {
+  return Object.keys(temas).map((tema) => ({ params: { tema } }));
+}
+const tema = Astro.params.tema as Tema;
+const posts = (await todos()).filter((p) => p.data.tema === tema);
+---
+<Base titulo={temas[tema].nombre}>
+  <header class="cuerpo titulo"><h1>{temas[tema].nombre}</h1></header>
+  <section class="cuerpo">
+    {posts.length ? <Lista posts={posts} /> : <p>Todavía no escribo nada acá.</p>}
+  </section>
+</Base>

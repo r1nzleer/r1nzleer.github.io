@@ -1,0 +1,68 @@
+---
+import '@fontsource-variable/libre-franklin/wght.css';
+import '@fontsource-variable/libre-franklin/wght-italic.css';
+import '@fontsource-variable/jetbrains-mono';
+import '../styles/global.css';
+import { sitio, temas } from '../sitio';
+interface Props { titulo?: string; descripcion?: string; tipo?: string }
+const { titulo, descripcion = sitio.descripcion, tipo = 'website' } = Astro.props;
+const completo = titulo ? `${titulo} | ${sitio.nombre}` : sitio.nombre;
+const canonica = new URL(Astro.url.pathname, Astro.site);
+const aqui = Astro.url.pathname;
+---
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{completo}</title>
+    <meta name="theme-color" content="#d3d8d6" />
+    <script is:inline>try { if (localStorage.getItem('luz') === 'no') document.documentElement.dataset.luz = 'no'; } catch {}</script>
+    <meta name="description" content={descripcion} />
+    <link rel="canonical" href={canonica} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="alternate" type="application/rss+xml" title={sitio.nombre} href="/feed.xml" />
+    <meta property="og:title" content={titulo ?? sitio.nombre} />
+    <meta property="og:description" content={descripcion} />
+    <meta property="og:type" content={tipo} />
+    <meta property="og:url" content={canonica} />
+    <meta property="og:locale" content="es_CL" />
+  </head>
+  <body>
+    <a class="saltar" href="#contenido">Saltar al contenido</a>
+    <div class="hoja">
+      <header class="lado">
+        <a class="marca" href="/">{sitio.nombre}</a>
+        <nav aria-label="Principal">
+          {Object.entries(temas).map(([id, t]) => (
+            <a href={`/temas/${id}/`} aria-current={aqui === `/temas/${id}/` ? 'page' : undefined}>{t.nombre}</a>
+          ))}
+          <a href="/about/" aria-current={aqui === '/about/' ? 'page' : undefined}>Acerca de mí</a>
+        </nav>
+        <button type="button" class="luz" data-luz-boton>Apagar la luz</button>
+      </header>
+      <main id="contenido"><slot /></main>
+    </div>
+    <footer>
+      <a href={sitio.github}>GitHub</a>
+      <a href="/feed.xml">RSS</a>
+    </footer>
+  </body>
+</html>
+<script>
+  // Interruptor de luz: cambia toda la página de golpe y lo recuerda.
+  const raiz = document.documentElement;
+  const boton = document.querySelector<HTMLButtonElement>('[data-luz-boton]')!;
+  const pintar = () => {
+    const apagada = raiz.dataset.luz === 'no';
+    boton.textContent = apagada ? 'Prender la luz' : 'Apagar la luz';
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', apagada ? '#111314' : '#d3d8d6');
+  };
+  boton.addEventListener('click', () => {
+    if (raiz.dataset.luz === 'no') delete raiz.dataset.luz; else raiz.dataset.luz = 'no';
+    try { localStorage.setItem('luz', raiz.dataset.luz ?? 'si'); } catch { /* sin almacenamiento */ }
+    pintar();
+  });
+  try { if (localStorage.getItem('luz') === 'no') raiz.dataset.luz = 'no'; } catch { /* sin almacenamiento */ }
+  pintar();
+</script>
