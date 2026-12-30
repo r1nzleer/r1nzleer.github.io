@@ -2,7 +2,7 @@
 
 ## Preparar tu computador
 
-Solo la primera vez. Necesitas [Node](https://nodejs.org) 22.23.4 o superior y Git.
+Solo la primera vez. Necesitas [Node](https://nodejs.org) 22.24.0 o superior y Git.
 
 ```bash
 git clone https://github.com/r1nzleer/r1nzleer.github.io.git
